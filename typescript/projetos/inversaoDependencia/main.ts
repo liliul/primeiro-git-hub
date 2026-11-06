@@ -22,6 +22,7 @@ interface RepositorioPedidos {
     buscar(id: string): Promise<Pedido | null>;
     buscarTodos(): Promise<Pedido[]>;
     atualizar(id: string, atualizacao: AtualizacaoPedido): Promise<Pedido | null>;
+    remover(id: string): Promise<Pedido | null>;
 }
 
 interface ServicoPedidos {
@@ -29,6 +30,7 @@ interface ServicoPedidos {
     buscarPedido(id: string): Promise<Pedido | null>;
     buscarTodosPedidos(): Promise<Pedido[]>;
     atualizarPedido(id: string, atualizacao: AtualizacaoPedido): Promise<Pedido | null>;
+    deletarPedido(id: string): Promise<Pedido | null>;
 }
 
 interface Terminal {
@@ -81,6 +83,13 @@ class MongoDbPedidosRepository implements RepositorioPedidos {
             .lean<Pedido>()
             .exec();
     }
+
+    async remover(id: string): Promise<Pedido | null> {
+        return PedidoModel.findOneAndDelete({ id })
+            .select({ _id: 0 })
+            .lean<Pedido>()
+            .exec();
+    }
 }
 
 class JsonPedidosRepository implements RepositorioPedidos {
@@ -128,6 +137,24 @@ class JsonPedidosRepository implements RepositorioPedidos {
         await writeFile('./database/dbpedidos.json', JSON.stringify(pedidos, null, 2));
         return pedido;
     }
+
+    async remover(id: string): Promise<Pedido | null> {
+        const data = await readFile('./database/dbpedidos.json', 'utf-8');
+        const pedidos: Pedido[] = JSON.parse(data);
+        const indice = pedidos.findIndex((p) => p.id === id);
+
+        if (indice === -1) {
+            return null;
+        }
+
+        const [pedidoRemovido] = pedidos.splice(indice, 1);
+        if (!pedidoRemovido) {
+            return null;
+        }
+
+        await writeFile('./database/dbpedidos.json', JSON.stringify(pedidos, null, 2));
+        return pedidoRemovido;
+    }
 }
 
 class PedidosService implements ServicoPedidos {
@@ -148,6 +175,10 @@ class PedidosService implements ServicoPedidos {
 
     async atualizarPedido(id: string, atualizacao: AtualizacaoPedido): Promise<Pedido | null> {
         return this.repositorio.atualizar(id, atualizacao);
+    }
+
+    async deletarPedido(id: string): Promise<Pedido | null> {
+        return this.repositorio.remover(id);
     }
 }
 
@@ -204,6 +235,17 @@ class PedidosController {
         const pedidoAtualizado = await this.service.atualizarPedido(id, atualizacao);
         if (pedidoAtualizado) {
             console.log('Pedido atualizado com sucesso:', pedidoAtualizado);
+        } else {
+            console.log('Pedido não encontrado.');
+        }
+    }
+
+    async deletarPedido() {
+        const id = await this.terminal.question('Digite o ID do pedido a ser deletado: ');
+        const pedidoDeletado = await this.service.deletarPedido(id);
+
+        if (pedidoDeletado) {
+            console.log('Pedido deletado com sucesso:', pedidoDeletado);
         } else {
             console.log('Pedido não encontrado.');
         }
