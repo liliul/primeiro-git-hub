@@ -38,6 +38,10 @@ MONGODB_URI="mongodb://admin:admin@localhost:27017/pedidos?authSource=admin";
 bun run main.ts
 ```
 
+No menu, escolha entre criar, buscar, listar, atualizar ou deletar um pedido.
+Para deletar, informe o ID do pedido; a aplicação confirma a exclusão ou informa
+quando o pedido não foi encontrado.
+
 Verifique os tipos:
 
 ```bash

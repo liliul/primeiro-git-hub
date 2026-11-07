@@ -264,13 +264,44 @@ async function main() {
         const service = new PedidosService(repositorio);
         const controller = new PedidosController(service, terminal);
 
-        // await controller.criarPedido();
-        await controller.listarPedidos();
+        menu();
+        switch (await terminal.question('Escolha uma opção: ')) {
+            case '1':
+                await controller.criarPedido();
+                break;
+            case '2':
+                await controller.buscarPedido();
+                break;
+            case '3':
+                await controller.listarPedidos();
+                break;
+            case '4':
+                await controller.atualizarPedido();
+                break;
+            case '5':
+                await controller.deletarPedido();
+                break;
+            case '6':
+                console.log('Saindo...');
+                return;
+            default:
+                console.log('Opção inválida.');
+        }
     } finally {
         await disconnect();
         terminal.close();
     }
 }
+
+function menu() {
+    console.log('1. Criar pedido');
+    console.log('2. Buscar pedido por ID');
+    console.log('3. Listar todos os pedidos');
+    console.log('4. Atualizar pedido');
+    console.log('5. Deletar pedido');
+    console.log('6. Sair');
+}
+
 await main();
 // for (let i = 0; i < 5; i++) {
 //     await main();
