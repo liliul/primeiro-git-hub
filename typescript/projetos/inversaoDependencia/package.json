@@ -2,6 +2,7 @@
   "name": "inversaodependencia",
   "private": true,
   "scripts": {
+    "start": "bun run src/main.ts",
     "typecheck": "bun check"
   },
   "devDependencies": {

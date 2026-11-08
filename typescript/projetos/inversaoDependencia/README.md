@@ -35,7 +35,7 @@ use pedidos
 ## criar .env
 MONGODB_URI="mongodb://admin:admin@localhost:27017/pedidos?authSource=admin";
 
-bun run main.ts
+bun run start
 ```
 
 No menu, escolha entre criar, buscar, listar, atualizar ou deletar um pedido.
