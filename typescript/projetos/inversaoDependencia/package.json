@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "start": "bun run src/main.ts",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "build": "bun build --compile --minify ./src/main.ts --outfile=bin/pedidos"
   },
   "devDependencies": {
     "@types/bun": "latest"
