@@ -68,7 +68,18 @@ export default class AuthService {
             )
         }
 
-        await this.authRepository.deletarRefreshTokenById(buscarRefreshToken.id)
+        const refreshToken = this.refreshTokenService.sign({id: buscarUsuario.id, type: 'refresh'})
+
+        const rotacionado = await this.authRepository.rotacionarRefreshToken({
+            refreshTokenAntigo: token,
+            refreshTokenNovo: refreshToken,
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            userId: buscarUsuario.id
+        })
+
+        if (!rotacionado) {
+            throw new AppError('Refresh token inválido ou já utilizado.', 401);
+        }
 
         const accessToken = this.tokenService.sign({
             id: buscarUsuario.id, 
@@ -76,14 +87,6 @@ export default class AuthService {
             email: buscarUsuario.email, 
             role: buscarUsuario.role,
             type: 'access'
-        })
-
-        const refreshToken = this.refreshTokenService.sign({id: buscarUsuario.id, type: 'refresh'})
-
-        await this.authRepository.atualizandoRefreshToken({
-            refreshToken: refreshToken,
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-            id: buscarUsuario.id
         })
 
         return {
