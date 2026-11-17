@@ -60,36 +60,22 @@ export default class AuthRepository {
         expiresAt,
         userId
     }) {
-        const client = await this.pool.connect();
+        const hashAntigo = this.hashTokenService.hashRefreshToken(refreshTokenAntigo);
+        const hashNovo = this.hashTokenService.hashRefreshToken(refreshTokenNovo);
 
-        try {
-            await client.query("BEGIN");
+        const resultado = await this.pool.query(
+            `
+            UPDATE usuarios_refresh_token
+            SET refresh_token = $1,
+                expires_at = $2
+            WHERE user_id = $3
+            AND refresh_token = $4
+            AND expires_at > NOW()
+            RETURNING id
+            `,
+            [hashNovo, expiresAt, userId, hashAntigo]
+        );
 
-            await client.query(
-                `DELETE FROM usuarios_refresh_token
-                WHERE refresh_token = $1`,
-                [this.hashTokenService.hashRefreshToken(refreshTokenAntigo)]
-            );
-
-            await client.query(
-                `
-                INSERT INTO usuarios_refresh_token
-                    (user_id, refresh_token, expires_at)
-                VALUES ($1, $2, $3)
-                `,
-                [
-                    userId,
-                    this.hashTokenService.hashRefreshToken(refreshTokenNovo),
-                    expiresAt
-                ]
-            );
-
-            await client.query("COMMIT");
-        } catch (err) {
-            await client.query("ROLLBACK");
-            throw err;
-        } finally {
-            client.release();
-        }
+        return resultado.rowCount === 1;
     }
 }
