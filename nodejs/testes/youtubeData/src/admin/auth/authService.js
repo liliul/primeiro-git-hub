@@ -52,6 +52,10 @@ export default class AuthService {
         if (!buscarUsuario) {
             throw new AppError('Usuario não existe.', 404)
         }
+
+        if (buscarUsuario.role !== 'admin') {
+            throw new AppError('Usuario não tem permissão para acessar.', 403)
+        }
         
         const buscarRefreshToken = await this.authRepository.buscarRefreshTokenByToken(token)
         if (!buscarRefreshToken) {
