@@ -39,13 +39,15 @@ export default class AuthService {
             throw new AppError('Token invalido.', 401)
         }
         
-        const verificandoToken = this.refreshTokenService.verify(token)
+        let verificandoToken
+        try {
+            verificandoToken = this.refreshTokenService.verify(token)
+        } catch (error) {
+            throw new AppError('Erro ao verificar token', 401)
+        }
+        
         if (verificandoToken.type !== 'refresh') {
             throw new AppError('Erro não é um refresh token valido.', 401)
-        }
-
-        if(!verificandoToken) {
-            throw new AppError('Erro ao verificar token', 401)
         }
 
         const buscarUsuario = await this.authRepository.buscaUsuarioById(verificandoToken.id)
