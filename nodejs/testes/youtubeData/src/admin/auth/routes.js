@@ -11,7 +11,7 @@ import { guestMiddleware } from '../middleware/guestMiddleware.js'
 dotenv.config()
 
 const expiresIn = process.env.NODE_ENV === "production" ? process.env.JWT_EXPIRES_ADMIN : "15m"
-const expiresInRefresh = process.env.NODE_ENV === "production" ? process.env.JWT_EXPIRES_REFRESH_ADMIN : "30d"
+const expiresInRefresh = process.env.NODE_ENV === "production" ? process.env.JWT_EXPIRES_REFRESH_ADMIN : "1d"
 
 const hashService = new HashService()
 const hashTokenService = new HashTokenService()

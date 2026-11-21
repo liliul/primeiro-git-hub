@@ -33,7 +33,7 @@ export default class AuthController {
 
       res.cookie("authRefreshToken", result.jwtRefreshToken, cookiesConfig.authRefreshToken)
 
-      res.redirect("/admin")
+      res.redirect("/admin/home")
     } catch (err) {
       if (err instanceof ZodError) {
         return res.status(400).json({
