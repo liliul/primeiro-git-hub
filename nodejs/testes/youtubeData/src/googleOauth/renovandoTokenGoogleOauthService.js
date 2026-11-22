@@ -1,5 +1,6 @@
 import { OAuth2Client } from "google-auth-library"
 import GoogleOauthRepository from "./googleOauthRepository.js"
+import { AppError } from "../errors/AppError.js"
 import db from '../db/conection_db.js'
 import dotenv from 'dotenv'
 
@@ -45,8 +46,6 @@ class RenovandoTokenGoogleOauthService {
         const { credentials } = await oauth2Client.refreshAccessToken()
         const accessToken = credentials.access_token
         const expiresAt = new Date(credentials.expiry_date)
-        
-        console.log('googleOauthRepository: ', accessToken)
 
         await this.googleOauthRepository.atualizandoToken({
             newAccessToken: accessToken,

@@ -38,7 +38,7 @@ class GoogleOauthRepository {
         return result.rows[0] || null;
     }
 
-    async atualizandoToken({newAccessToken, expiresAt, googleId}) {
+    async atualizandoToken({newAccessToken, expiresAt, sub}) {
         await this.pool.query(
             `
             UPDATE google_oauth_tokens
@@ -47,7 +47,7 @@ class GoogleOauthRepository {
                 updated_at = NOW()
             WHERE google_id = $3
             `,
-            [newAccessToken, expiresAt, googleId]
+            [newAccessToken, expiresAt, sub]
         );
     }
 

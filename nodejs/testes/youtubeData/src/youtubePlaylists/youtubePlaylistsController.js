@@ -9,7 +9,6 @@ export async function getMyPlayList(req, res) {
   try {
     const googleId = req.user.sub; 
     const accessToken = await renovandoTokenGoogleOauthService.pegandoTokenValidoAccessToken(googleId);
-    console.log('playlist token: ', accessToken);
     
     const response = await axios.get(
       "https://www.googleapis.com/youtube/v3/playlists",

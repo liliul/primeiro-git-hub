@@ -8,7 +8,7 @@ class GoogleOauthController {
         this.handleGoogleCallback = this.handleGoogleCallback.bind(this)
     }
 
-    construindoGoogleOauth2(req, res) {
+    construindoGoogleOauth2(req, res, next) {
       try {
         const googleAuthURL = this.googleOauthService.construaGoogleOauthService()
         
