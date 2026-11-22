@@ -22,7 +22,7 @@ routerGoogleOauth2.use(cookieParser())
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET
-const REDIRECT_URI = "http://localhost:3001/auth/google/callback"
+const REDIRECT_URI = process.env.REDIRECT_URI
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES = process.env.JWT_EXPIRES
 
@@ -38,7 +38,7 @@ const meService = new MeService(googleOauthRepository)
 routerGoogleOauth2.get('/google', googleOauthController.construindoGoogleOauth2)
 routerGoogleOauth2.get('/google/callback', googleOauthController.handleGoogleCallback)
 routerGoogleOauth2.post('/refresh', refreshTokenService.refresh)
-routerGoogleOauth2.get('/gglogout', logoutService.logout)
+routerGoogleOauth2.post('/gglogout', logoutService.logout)
 routerGoogleOauth2.get('/ggme', authRequirida, meService.me)
 
 export default routerGoogleOauth2

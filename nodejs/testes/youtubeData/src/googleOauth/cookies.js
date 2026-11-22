@@ -1,6 +1,6 @@
 const accessTokenGoogleOauth = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 15 * 60 * 1000
@@ -8,7 +8,7 @@ const accessTokenGoogleOauth = {
 
 const refreshTokenGoogleOauth =  {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000
@@ -16,21 +16,21 @@ const refreshTokenGoogleOauth =  {
 
 const logoutRefreshToken = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/",    
 }
 
 const logoutAccessToken = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/", 
 }
 
 const refreshAccessToken = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 15 * 60 * 1000
@@ -38,7 +38,7 @@ const refreshAccessToken = {
 
 const refreshRefreshToken = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000
