@@ -145,6 +145,31 @@ class GoogleOauthRepository {
     async deletarGoogleOauthTokensBySub(sub) {
         await this.pool.query(`DELETE FROM google_oauth_tokens WHERE google_id = $1`, [sub]);
     }
+
+    async rotacionandoRefreshToken({
+        refreshTokenAntigo,
+        refreshTokenNovo,
+        googleId,
+        expiresAt
+    }) {
+        const hashAntigo = this.hashTokenService.hashRefreshToken(refreshTokenAntigo)
+        const hashNovo = this.hashTokenService.hashRefreshToken(refreshTokenNovo)
+
+        const result = await this.pool.query(
+            `
+            UPDATE refresh_tokens
+            SET token = $1,
+                expires_at = $2
+            WHERE google_id = $3
+            AND token = $4
+            AND expires_at > NOW()
+            RETURNING id, google_id
+            `,
+            [hashNovo, expiresAt, googleId, hashAntigo]
+        )
+
+        return result.rows[0] || null
+    }
 }
 
 export default GoogleOauthRepository
