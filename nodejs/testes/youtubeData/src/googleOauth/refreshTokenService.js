@@ -32,34 +32,30 @@ class RefreshTokenService {
                 }
             )
 
-            const buscaGoogleSub = await this.googleOauthRepository.bucarGoogleIdBySub(payload.sub)
+            const googleUser = await this.googleOauthRepository.bucarGoogleIdBySub(payload.sub)
 
-            const tokenDB = await this.googleOauthRepository.buscandoRefreshTokenByToken(refreshToken)
-
-            if (!tokenDB) {
-                throw new AppError(
-                    "Refresh token inválido",
-                    401
-                )
+            if (!googleUser) {
+                throw new AppError("Usuário não encontrado", 401)
             }
 
-            if (new Date(tokenDB.expires_at) < new Date()) {
-                throw new AppError(
-                    "Refresh token expirado",
-                    401
-                )
+            const newAccessToken = this.generateJwt.signAccessToken(googleUser)
+            const newRefreshToken = this.generateJwt.signRefreshToken(googleUser)
+
+            const expiresAt = new Date(
+                Date.now() + 7 * 24 * 60 * 60 * 1000
+            )
+
+            const tokenRotacionado =
+                await this.googleOauthRepository.rotacionandoRefreshToken({
+                    refreshTokenAntigo: refreshToken,
+                    refreshTokenNovo: newRefreshToken,
+                    googleId: payload.sub,
+                    expiresAt
+                })
+
+            if (!tokenRotacionado) {
+                throw new AppError("Refresh token inválido ou reutilizado", 401)
             }
-
-            await this.googleOauthRepository.deletarRefreshTokenById(tokenDB.id)
-
-            const newAccessToken = this.generateJwt.signAccessToken(buscaGoogleSub)
-            const newRefreshToken = this.generateJwt.signRefreshToken(buscaGoogleSub)
-            
-            await this.googleOauthRepository.atualizandoRefreshToken({
-                refreshToken: newRefreshToken,
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-                googleId: payload.sub
-            });
 
             res.cookie(
                 "accessToken",
