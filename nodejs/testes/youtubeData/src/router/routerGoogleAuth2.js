@@ -6,10 +6,12 @@ import qs from "qs";
 import dotenv from "dotenv";
 import db from '../db/conection_db.js';
 import { OAuth2Client } from "google-auth-library";
+import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js";
 
 dotenv.config();
 
 const routerGoogleAuth = express.Router();
+const googleTokenEncryptionService = new GoogleTokenEncryptionService();
 
 routerGoogleAuth.use(cookieParser());
 
@@ -109,8 +111,8 @@ routerGoogleAuth.get("/google/callback", async (req, res) => {
       [
         googleUser.sub,
         googleUser.email,
-        access_token,
-        refresh_token,
+        googleTokenEncryptionService.encrypt(access_token, googleUser.sub),
+        googleTokenEncryptionService.encrypt(refresh_token, googleUser.sub),
         expiresAt,
       ]
     );

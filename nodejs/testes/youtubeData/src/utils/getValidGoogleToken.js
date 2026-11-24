@@ -2,11 +2,13 @@ import axios from "axios";
 import qs from "qs";
 import db from "../db/conection_db.js";
 import dotenv from "dotenv";
+import GoogleTokenEncryptionService from "./googleTokenEncryptionService.js";
 
 dotenv.config();
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const googleTokenEncryptionService = new GoogleTokenEncryptionService();
 
 export async function getValidGoogleToken(googleId) {
   const { rows } = await db.query(
@@ -17,16 +19,21 @@ export async function getValidGoogleToken(googleId) {
   const token = rows[0];
   if (!token) throw new Error("Token não encontrado");
 
+  const accessToken = googleTokenEncryptionService.decrypt(token.access_token, googleId);
+  const refreshToken = googleTokenEncryptionService.decrypt(token.refresh_token, googleId);
+
   if (new Date(token.expires_at) > new Date()) {
-    return token.access_token;
+    return accessToken;
   }
+
+  if (!refreshToken) throw new Error("Refresh token Google não encontrado");
 
   const refreshResponse = await axios.post(
     "https://oauth2.googleapis.com/token",
     qs.stringify({
       client_id: CLIENT_ID,
       client_secret: CLIENT_SECRET,
-      refresh_token: token.refresh_token,
+      refresh_token: refreshToken,
       grant_type: "refresh_token",
     }),
     {
@@ -37,6 +44,7 @@ export async function getValidGoogleToken(googleId) {
   );
 
   const newAccessToken = refreshResponse.data.access_token;
+  if (!newAccessToken) throw new Error("Google não retornou um access token");
   const expiresAt = new Date(
     Date.now() + refreshResponse.data.expires_in * 1000
   );
@@ -49,7 +57,7 @@ export async function getValidGoogleToken(googleId) {
         updated_at = NOW()
     WHERE google_id = $3
     `,
-    [newAccessToken, expiresAt, googleId]
+    [googleTokenEncryptionService.encrypt(newAccessToken, googleId), expiresAt, googleId]
   );
 
   return newAccessToken;

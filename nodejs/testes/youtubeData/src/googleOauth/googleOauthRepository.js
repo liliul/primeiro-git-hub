@@ -1,10 +1,13 @@
 class GoogleOauthRepository {
-    constructor(pool, hashTokenService) {
+    constructor(pool, hashTokenService, googleTokenEncryptionService) {
         this.pool = pool
         this.hashTokenService = hashTokenService
+        this.googleTokenEncryptionService = googleTokenEncryptionService
     }
 
     async googleOauthTokens({ sub, email, accessToken, refreshToken, expiresAt }) { 
+        const encryptedAccessToken = this.googleTokenEncryptionService.encrypt(accessToken, sub)
+        const encryptedRefreshToken = this.googleTokenEncryptionService.encrypt(refreshToken, sub)
 
         await this.pool.query(
             `
@@ -21,8 +24,8 @@ class GoogleOauthRepository {
             [
                 sub,
                 email,
-                accessToken,
-                refreshToken,
+                encryptedAccessToken,
+                encryptedRefreshToken,
                 expiresAt,
             ]
             );
@@ -35,10 +38,21 @@ class GoogleOauthRepository {
             `, [sub]
         )
 
-        return result.rows[0] || null;
+        const token = result.rows[0]
+        if (!token) {
+            return null
+        }
+
+        return {
+            ...token,
+            access_token: this.googleTokenEncryptionService.decrypt(token.access_token, token.google_id),
+            refresh_token: this.googleTokenEncryptionService.decrypt(token.refresh_token, token.google_id)
+        }
     }
 
     async atualizandoToken({newAccessToken, expiresAt, sub}) {
+        const encryptedAccessToken = this.googleTokenEncryptionService.encrypt(newAccessToken, sub)
+
         await this.pool.query(
             `
             UPDATE google_oauth_tokens
@@ -47,7 +61,7 @@ class GoogleOauthRepository {
                 updated_at = NOW()
             WHERE google_id = $3
             `,
-            [newAccessToken, expiresAt, sub]
+            [encryptedAccessToken, expiresAt, sub]
         );
     }
 

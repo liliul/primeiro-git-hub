@@ -13,6 +13,7 @@ import RefreshTokenService from "./refreshTokenService.js"
 import LogoutService from "./logoutService.js"
 import MeService from "./meService.js"
 import HashTokenService from "../utils/hashTokenService.js"
+import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js"
 
 import GoogleOauthAdapter from "./googleOauthAdapter.js"
 
@@ -27,8 +28,9 @@ const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES = process.env.JWT_EXPIRES
 
 const hashTokenService = new HashTokenService()
+const googleTokenEncryptionService = new GoogleTokenEncryptionService()
 const googleOauthAdapter = new GoogleOauthAdapter({CLIENT_ID, CLIENT_SECRET, REDIRECT_URI, JWT_SECRET, JWT_EXPIRES})
-const googleOauthRepository = new GoogleOauthRepository(db, hashTokenService)
+const googleOauthRepository = new GoogleOauthRepository(db, hashTokenService, googleTokenEncryptionService)
 const googleOauthService = new GoogleOauthService(googleOauthAdapter, googleOauthRepository)
 const googleOauthController = new GoogleOauthController(googleOauthService)
 const refreshTokenService = new RefreshTokenService(googleOauthRepository)
