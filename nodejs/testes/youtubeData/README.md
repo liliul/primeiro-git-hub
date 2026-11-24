@@ -54,7 +54,9 @@ npm run init:db
 # criar usuario admin no banco -> pasta db -> admin.js
 npm run admin
 
-
+# para migrar os tokens do google OAuth existentes para encriptar
+# 1. configura GOOGLE_TOKEN_ENCRYPTION_KEY com openssl rand -base64 32
+# 2. npm run migrate:google-oauth-token-encryption 
 ```
 
 rotas

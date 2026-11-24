@@ -7,6 +7,7 @@
     "dev": "node --watch src/index.js & sass -w public/dashboard/style/scss/index.scss:public/dashboard/style/index.css",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --coverage",
     "init:db": "node src/db/init.js",
+    "migrate:google-oauth-token-encryption": "node src/db/migrateGoogleOauthTokenEncryption.js",
     "admin": "node src/db/admin.js"
   },
   "keywords": [],
