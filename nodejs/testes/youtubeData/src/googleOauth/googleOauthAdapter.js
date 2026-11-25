@@ -17,13 +17,16 @@ class GoogleOauthAdapter {
         this.generateJwt = new GenerateJwt()
     }
 
-    construindoUrlGoogleOaut2() {
+    construindoUrlGoogleOaut2({ state, codeChallenge }) {
         return (
             "https://accounts.google.com/o/oauth2/v2/auth?" +
                 new URLSearchParams({
                 client_id: this.CLIENT_ID,
                 redirect_uri: this.REDIRECT_URI,
                 response_type: "code",
+                state,
+                code_challenge: codeChallenge,
+                code_challenge_method: "S256",
                 scope: [
                     "openid",
                     "email",
@@ -37,13 +40,14 @@ class GoogleOauthAdapter {
         )
     }
 
-    async chamandoGoogleApisToken(code) {
+    async chamandoGoogleApisToken(code, codeVerifier) {
         const body = qs.stringify({
             code,
             client_id: this.CLIENT_ID,
             client_secret: this.CLIENT_SECRET,
             redirect_uri: this.REDIRECT_URI,
             grant_type: "authorization_code",
+            code_verifier: codeVerifier,
         })
 
         const data = await axios.post(

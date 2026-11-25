@@ -6,8 +6,11 @@ class GoogleOauthService {
         this.googleOauthRepository = googleOauthRepository
     }
 
-    construaGoogleOauthService() {
-        const googleOauth2 = this.googleOauthAdapter.construindoUrlGoogleOaut2()            
+    construaGoogleOauthService({ state, codeChallenge }) {
+        const googleOauth2 = this.googleOauthAdapter.construindoUrlGoogleOaut2({
+            state,
+            codeChallenge
+        })
 
         if(!googleOauth2) {
             throw new AppError("Erro na construção da url do google oauth2", 401)
@@ -16,9 +19,9 @@ class GoogleOauthService {
         return googleOauth2
     }
 
-    async googleCallbackService(code) {
+    async googleCallbackService(code, codeVerifier) {
        
-        const { data } = await this.googleOauthAdapter.chamandoGoogleApisToken(code)
+        const { data } = await this.googleOauthAdapter.chamandoGoogleApisToken(code, codeVerifier)
 
         const {
             access_token,

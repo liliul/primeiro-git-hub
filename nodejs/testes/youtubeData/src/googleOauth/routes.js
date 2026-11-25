@@ -14,6 +14,8 @@ import LogoutService from "./logoutService.js"
 import MeService from "./meService.js"
 import HashTokenService from "../utils/hashTokenService.js"
 import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js"
+import GoogleOauthStateService from "./googleOauthStateService.js"
+import { redis } from "../db/redis.js"
 
 import GoogleOauthAdapter from "./googleOauthAdapter.js"
 
@@ -26,13 +28,35 @@ const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET
 const REDIRECT_URI = process.env.REDIRECT_URI
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES = process.env.JWT_EXPIRES
+const transactionCookieSecure = new URL(REDIRECT_URI).protocol === "https:"
+const transactionCookie = {
+    name: transactionCookieSecure ? "__Host-google-oauth-tx" : "google-oauth-tx",
+    options: {
+        httpOnly: true,
+        secure: transactionCookieSecure,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 5 * 60 * 1000
+    },
+    clearOptions: {
+        httpOnly: true,
+        secure: transactionCookieSecure,
+        sameSite: "lax",
+        path: "/"
+    }
+}
 
 const hashTokenService = new HashTokenService()
 const googleTokenEncryptionService = new GoogleTokenEncryptionService()
+const googleOauthStateService = new GoogleOauthStateService(redis)
 const googleOauthAdapter = new GoogleOauthAdapter({CLIENT_ID, CLIENT_SECRET, REDIRECT_URI, JWT_SECRET, JWT_EXPIRES})
 const googleOauthRepository = new GoogleOauthRepository(db, hashTokenService, googleTokenEncryptionService)
 const googleOauthService = new GoogleOauthService(googleOauthAdapter, googleOauthRepository)
-const googleOauthController = new GoogleOauthController(googleOauthService)
+const googleOauthController = new GoogleOauthController(
+    googleOauthService,
+    googleOauthStateService,
+    transactionCookie
+)
 const refreshTokenService = new RefreshTokenService(googleOauthRepository)
 const logoutService = new LogoutService(googleOauthRepository)
 const meService = new MeService(googleOauthRepository)

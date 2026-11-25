@@ -2,6 +2,7 @@ node_modules
 package-lock.json
 .env
 logs
+coverage/
 
 public/dashboard/style/index.css
 public/dashboard/style/index.css.map
