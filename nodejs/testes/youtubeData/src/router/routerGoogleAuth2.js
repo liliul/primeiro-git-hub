@@ -7,6 +7,11 @@ import db from '../db/conection_db.js';
 import { OAuth2Client } from "google-auth-library";
 import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js";
 import env from "../config/env.js";
+import {
+  ACCESS_TOKEN_USE,
+  JWT_ACCESS_AUDIENCE,
+  JWT_ISSUER
+} from "../config/jwtClaims.js";
 
 const routerGoogleAuth = express.Router();
 const googleTokenEncryptionService = new GoogleTokenEncryptionService();
@@ -121,12 +126,14 @@ routerGoogleAuth.get("/google/callback", async (req, res) => {
             name: googleUser.name,
             picture: googleUser.picture,
             sub: googleUser.sub,
+            token_use: ACCESS_TOKEN_USE,
         },
         env.JWT_SECRET,
         { 
             expiresIn: "1d",
-            issuer: "my-video-you",
-            audience: "my-video-you-web",
+            issuer: JWT_ISSUER,
+            audience: JWT_ACCESS_AUDIENCE,
+            algorithm: "HS256",
         }
     );
 

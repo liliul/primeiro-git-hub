@@ -1,18 +1,15 @@
 import qs from "qs"
 import { timingSafeEqual } from "node:crypto"
 import { OAuth2Client } from "google-auth-library"
-import jwt from "jsonwebtoken"
 import axios from "axios"
 import { AppError } from "../errors/AppError.js"
 import GenerateJwt from "../utils/generateJwt.js"
 
 class GoogleOauthAdapter {
-    constructor({CLIENT_ID, CLIENT_SECRET, REDIRECT_URI, JWT_SECRET, JWT_EXPIRES}) {
+    constructor({CLIENT_ID, CLIENT_SECRET, REDIRECT_URI}) {
         this.CLIENT_ID = CLIENT_ID
         this.CLIENT_SECRET = CLIENT_SECRET
         this.REDIRECT_URI = REDIRECT_URI
-        this.JWT_SECRET = JWT_SECRET
-        this.JWT_EXPIRES = JWT_EXPIRES
 
         this.googleClient = new OAuth2Client(this.CLIENT_ID)
         this.generateJwt = new GenerateJwt()
@@ -94,24 +91,6 @@ class GoogleOauthAdapter {
         }
 
         return payload
-    }
-
-    gerarJwtSign(googleUser) {
-        return jwt.sign(
-            {
-                email: googleUser.email,
-                name: googleUser.name,
-                picture: googleUser.picture,
-                sub: googleUser.sub,
-            },
-            this.JWT_SECRET,
-            { 
-                expiresIn: this.JWT_EXPIRES,
-                issuer: "my-video-you",
-                audience: "my-video-you-web",
-                algorithm: 'HS256' 
-            }
-        );
     }
 
     gerarJwtTokens(googleUser) {

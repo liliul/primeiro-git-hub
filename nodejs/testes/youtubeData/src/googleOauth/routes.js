@@ -44,9 +44,7 @@ const googleOauthStateService = new GoogleOauthStateService(redis)
 const googleOauthAdapter = new GoogleOauthAdapter({
     CLIENT_ID: env.GOOGLE_CLIENT_ID,
     CLIENT_SECRET: env.GOOGLE_CLIENT_SECRET,
-    REDIRECT_URI: env.REDIRECT_URI,
-    JWT_SECRET: env.JWT_SECRET,
-    JWT_EXPIRES: env.JWT_EXPIRES
+    REDIRECT_URI: env.REDIRECT_URI
 })
 const googleOauthRepository = new GoogleOauthRepository(db, hashTokenService, googleTokenEncryptionService)
 const googleOauthService = new GoogleOauthService(googleOauthAdapter, googleOauthRepository)

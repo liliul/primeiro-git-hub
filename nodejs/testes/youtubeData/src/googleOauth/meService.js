@@ -2,6 +2,11 @@ import jwt from 'jsonwebtoken'
 import { AppError } from "../errors/AppError.js"
 import { redis } from '../db/redis.js'
 import env from "../config/env.js"
+import {
+    ACCESS_TOKEN_USE,
+    JWT_ACCESS_AUDIENCE,
+    JWT_ISSUER
+} from "../config/jwtClaims.js"
 
 class MeService {
     constructor(googleOauthRepository) {
@@ -21,11 +26,15 @@ class MeService {
             accessToken,
             env.JWT_SECRET,
             {
-                issuer: "my-video-you",
-                audience: "my-video-you-web",
+                issuer: JWT_ISSUER,
+                audience: JWT_ACCESS_AUDIENCE,
                 algorithms: ['HS256']
             }
         )
+
+        if (payload.token_use !== ACCESS_TOKEN_USE) {
+            throw new AppError("Access token inválido", 401)
+        }
 
         const cacheKey = `youtube:meservice:googleoauth:${payload.sub}`
         const cached = await redis.get(cacheKey)

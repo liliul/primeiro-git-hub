@@ -3,6 +3,11 @@ import { AppError } from "../errors/AppError.js";
 import GenerateJwt from "../utils/generateJwt.js";
 import { cookies } from "./cookies.js";
 import env from "../config/env.js";
+import {
+    JWT_ISSUER,
+    JWT_REFRESH_AUDIENCE,
+    REFRESH_TOKEN_USE
+} from "../config/jwtClaims.js";
 
 class RefreshTokenService {
     constructor(googleOauthRepository) {
@@ -27,11 +32,15 @@ class RefreshTokenService {
                 refreshToken,
                 env.JWT_REFRESH_SECRET,
                 {
-                    issuer: "my-video-you",
-                    audience: "my-video-you-web",
+                    issuer: JWT_ISSUER,
+                    audience: JWT_REFRESH_AUDIENCE,
                     algorithms: ['HS256']
                 }
             )
+
+            if (payload.token_use !== REFRESH_TOKEN_USE) {
+                throw new AppError("Refresh token inválido", 401)
+            }
 
             const googleUser = await this.googleOauthRepository.bucarGoogleIdBySub(payload.sub)
 
