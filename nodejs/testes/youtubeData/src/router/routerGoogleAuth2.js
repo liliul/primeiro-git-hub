@@ -3,21 +3,19 @@ import axios from "axios";
 import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
 import qs from "qs";
-import dotenv from "dotenv";
 import db from '../db/conection_db.js';
 import { OAuth2Client } from "google-auth-library";
 import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js";
-
-dotenv.config();
+import env from "../config/env.js";
 
 const routerGoogleAuth = express.Router();
 const googleTokenEncryptionService = new GoogleTokenEncryptionService();
 
 routerGoogleAuth.use(cookieParser());
 
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const REDIRECT_URI = "http://localhost:3001/auth/google/callback";
+const CLIENT_ID = env.GOOGLE_CLIENT_ID;
+const CLIENT_SECRET = env.GOOGLE_CLIENT_SECRET;
+const REDIRECT_URI = env.REDIRECT_URI;
 
 const googleClient = new OAuth2Client(CLIENT_ID);
 
@@ -124,7 +122,7 @@ routerGoogleAuth.get("/google/callback", async (req, res) => {
             picture: googleUser.picture,
             sub: googleUser.sub,
         },
-        process.env.JWT_SECRET,
+        env.JWT_SECRET,
         { 
             expiresIn: "1d",
             issuer: "my-video-you",

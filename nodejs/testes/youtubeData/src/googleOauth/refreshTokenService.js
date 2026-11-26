@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { AppError } from "../errors/AppError.js";
 import GenerateJwt from "../utils/generateJwt.js";
 import { cookies } from "./cookies.js";
+import env from "../config/env.js";
 
 class RefreshTokenService {
     constructor(googleOauthRepository) {
@@ -24,7 +25,7 @@ class RefreshTokenService {
 
             const payload = jwt.verify(
                 refreshToken,
-                process.env.JWT_REFRESH_SECRET,
+                env.JWT_REFRESH_SECRET,
                 {
                     issuer: "my-video-you",
                     audience: "my-video-you-web",

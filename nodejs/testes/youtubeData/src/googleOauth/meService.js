@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 import { AppError } from "../errors/AppError.js"
 import { redis } from '../db/redis.js'
+import env from "../config/env.js"
 
 class MeService {
     constructor(googleOauthRepository) {
@@ -18,7 +19,7 @@ class MeService {
 
         const payload = jwt.verify(
             accessToken,
-            process.env.JWT_SECRET,
+            env.JWT_SECRET,
             {
                 issuer: "my-video-you",
                 audience: "my-video-you-web",

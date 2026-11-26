@@ -1,14 +1,13 @@
 import db from './conection_db.js'
 import { HashService } from '../admin/utils/utils.js'
-import dotenv from 'dotenv'
-dotenv.config()
+import env from '../config/env.js'
 
 const {
   ADMIN_NAME,
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   ADMIN_ROLE
-} = process.env
+} = env
 
 async function adminController() {
   await db.query(`

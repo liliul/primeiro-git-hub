@@ -1,8 +1,5 @@
-import dotenv from "dotenv"
 import db from "./conection_db.js"
 import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js"
-
-dotenv.config()
 
 async function migrateGoogleOauthTokens() {
     const encryptionService = new GoogleTokenEncryptionService()

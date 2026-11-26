@@ -1,13 +1,12 @@
 import { Pool } from 'pg';
-import dotenv from 'dotenv'
-dotenv.config()
+import env from '../config/env.js'
 
 const pool = new Pool({
-  user: process.env.POSTGRES_USER,
-  host: process.env.POSTGRES_HOST,
-  database: process.env.POSTGRES_DB,
-  password: process.env.POSTGRES_PASSWORD,
-  port: process.env.POSTGRES_PORT,
+  user: env.POSTGRES_USER,
+  host: env.POSTGRES_HOST,
+  database: env.POSTGRES_DB,
+  password: env.POSTGRES_PASSWORD,
+  port: env.POSTGRES_PORT,
 });
 
 export default pool

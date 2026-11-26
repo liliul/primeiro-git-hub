@@ -1,12 +1,11 @@
 import argon2 from 'argon2'
 import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
-import dotenv from 'dotenv'
-dotenv.config()
+import env from '../../config/env.js'
 
 export class HashService {
   constructor() {
-    this.PEPPER = process.env.PASSWORD_PEPPER
+    this.PEPPER = env.PASSWORD_PEPPER
     
     if (!this.PEPPER) {
 			throw new Error("PASSWORD_PEPPER pode estar ausente na .env");

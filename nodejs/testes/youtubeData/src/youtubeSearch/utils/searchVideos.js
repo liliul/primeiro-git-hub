@@ -1,12 +1,11 @@
 import axios from 'axios';
-import dotenv from 'dotenv';
 import { searchLogger } from './searchLogger.js';
 import { sanitizeAxiosError } from '../../utils/sanitizeAxiosError.js';
-dotenv.config();
+import env from '../../config/env.js';
 
 class YoutubeSearchVideoUtils {
     constructor() {
-        this.API_KEY = process.env.YOUTUBE_API_KEY;
+        this.API_KEY = env.YOUTUBE_API_KEY;
         this.BASE_URL = "https://www.googleapis.com/youtube/v3";
     }
 

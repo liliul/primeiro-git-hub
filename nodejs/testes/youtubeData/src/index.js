@@ -20,6 +20,7 @@ import eventsRouter from './events/routes.js';
 import adminModulesRoutes from './admin/modules/routes.js';
 // import './node_cron/index.js'
 import expressLayouts from "express-ejs-layouts";
+import env from "./config/env.js";
 
 const __dirname = path.resolve();
 
@@ -27,7 +28,7 @@ const app = express()
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors({
-  origin: "http://localhost:8081",
+  origin: env.CORS_ORIGIN,
   credentials: true,
 }))
 
@@ -56,6 +57,6 @@ app.use('/', routerError)
 
 app.use(errorHandler)
 
-app.listen(3001, () => {
-  console.log('Servidor rodando em http://localhost:3001');
+app.listen(env.PORT, () => {
+  console.log(`Servidor rodando na porta ${env.PORT}`);
 });

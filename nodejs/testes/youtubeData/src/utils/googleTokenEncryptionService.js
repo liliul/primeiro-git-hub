@@ -1,11 +1,12 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
+import env from "../config/env.js"
 
 const ENVELOPE_PREFIX = "gcm:v1:"
 const IV_LENGTH = 12
 const AUTH_TAG_LENGTH = 16
 
 class GoogleTokenEncryptionService {
-    constructor(key = process.env.GOOGLE_TOKEN_ENCRYPTION_KEY) {
+    constructor(key = env.GOOGLE_TOKEN_ENCRYPTION_KEY) {
         if (!key) {
             throw new Error("GOOGLE_TOKEN_ENCRYPTION_KEY é obrigatória")
         }

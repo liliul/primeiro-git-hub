@@ -1,13 +1,8 @@
 import axios from "axios";
 import qs from "qs";
 import db from "../db/conection_db.js";
-import dotenv from "dotenv";
 import GoogleTokenEncryptionService from "./googleTokenEncryptionService.js";
-
-dotenv.config();
-
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+import env from "../config/env.js";
 const googleTokenEncryptionService = new GoogleTokenEncryptionService();
 
 export async function getValidGoogleToken(googleId) {
@@ -31,8 +26,8 @@ export async function getValidGoogleToken(googleId) {
   const refreshResponse = await axios.post(
     "https://oauth2.googleapis.com/token",
     qs.stringify({
-      client_id: CLIENT_ID,
-      client_secret: CLIENT_SECRET,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
       refresh_token: refreshToken,
       grant_type: "refresh_token",
     }),

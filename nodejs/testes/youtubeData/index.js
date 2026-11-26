@@ -1,8 +1,6 @@
 import axios from 'axios';
-import dotenv from 'dotenv';
-dotenv.config();
+import env from './src/config/env.js';
 
-// const API_KEY = process.env.YOUTUBE_API_KEY;
 // const BASE_URL = 'https://www.googleapis.com/youtube/v3/videos';
 
 // async function getTrendingVideos(regionCode = 'BR', maxResults = 2) {
@@ -44,7 +42,7 @@ dotenv.config();
 
 class YouTubeSearch {
   constructor() {
-    this.API_KEY = process.env.YOUTUBE_API_KEY;
+    this.API_KEY = env.YOUTUBE_API_KEY;
     this.BASE_URL = "https://www.googleapis.com/youtube/v3";
   }
 

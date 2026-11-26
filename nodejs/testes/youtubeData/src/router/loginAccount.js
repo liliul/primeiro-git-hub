@@ -2,6 +2,7 @@ import express from 'express'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import db from '../db/conection_db.js'
+import env from '../config/env.js'
 
 class HashService {
   async compare(plain, hashed) {
@@ -113,7 +114,7 @@ class AuthController {
 }
 
 const hashService = new HashService()
-const tokenService = new TokenService(process.env.JWT_SECRET, process.env.NODE_ENV === "product" ? process.env.JWT_EXPIRES : "5h")
+const tokenService = new TokenService(env.JWT_SECRET, env.NODE_ENV === "product" ? env.JWT_EXPIRES : "5h")
 const userRepository = new LoginRepository(db)
 
 const authLoginService = new AuthLoginService({loginRepository: userRepository, hashService, tokenService})

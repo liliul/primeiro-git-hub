@@ -4,9 +4,7 @@ import { AppError } from "../errors/AppError.js"
 import HashTokenService from "../utils/hashTokenService.js"
 import GoogleTokenEncryptionService from "../utils/googleTokenEncryptionService.js"
 import db from '../db/conection_db.js'
-import dotenv from 'dotenv'
-
-dotenv.config()
+import env from "../config/env.js"
 
 class RenovandoTokenGoogleOauthService {
     constructor() {
@@ -34,8 +32,8 @@ class RenovandoTokenGoogleOauthService {
         }
 
         const oauth2Client = new OAuth2Client(
-            process.env.GOOGLE_CLIENT_ID,
-            process.env.GOOGLE_CLIENT_SECRET
+            env.GOOGLE_CLIENT_ID,
+            env.GOOGLE_CLIENT_SECRET
         )
 
         if (!tokenDB.refresh_token) {

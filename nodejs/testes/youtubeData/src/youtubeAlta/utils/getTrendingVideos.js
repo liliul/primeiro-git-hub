@@ -1,10 +1,9 @@
 import axios  from 'axios'
-import dotenv from 'dotenv'
-dotenv.config()
+import env from '../../config/env.js';
 
 class GetTrendingVideos {
     constructor() {
-        this.API_KEY = process.env.YOUTUBE_API_KEY;
+        this.API_KEY = env.YOUTUBE_API_KEY;
         this.BASE_URL = 'https://www.googleapis.com/youtube/v3/videos';
     }
     

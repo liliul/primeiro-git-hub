@@ -6,17 +6,16 @@ import AuthService from './authService.js'
 import AuthController from './authController.js'
 import { authMiddleware, requireRole } from '../middleware/authMiddleware.js'
 import { loginLimiter, ipLimiter } from '../middleware/rateLimit.js'
-import dotenv from 'dotenv'
 import { guestMiddleware } from '../middleware/guestMiddleware.js'
-dotenv.config()
+import env from '../../config/env.js'
 
-const expiresIn = process.env.NODE_ENV === "production" ? process.env.JWT_EXPIRES_ADMIN : "15m"
-const expiresInRefresh = process.env.NODE_ENV === "production" ? process.env.JWT_EXPIRES_REFRESH_ADMIN : "1d"
+const expiresIn = env.NODE_ENV === "production" ? env.JWT_EXPIRES_ADMIN : "15m"
+const expiresInRefresh = env.NODE_ENV === "production" ? env.JWT_EXPIRES_REFRESH_ADMIN : "1d"
 
 const hashService = new HashService()
 const hashTokenService = new HashTokenService()
-const tokenService = new TokenService(process.env.JWT_SECRET_ADMIN, expiresIn)
-const refreshTokenService = new RefreshTokenService({secret: process.env.JWT_SECRET_REFRESH_ADMIN, expiresIn: expiresInRefresh})
+const tokenService = new TokenService(env.JWT_SECRET_ADMIN, expiresIn)
+const refreshTokenService = new RefreshTokenService({secret: env.JWT_SECRET_REFRESH_ADMIN, expiresIn: expiresInRefresh})
 const userRepository = new AuthRepository(db, hashTokenService)
 
 const authLoginService = new AuthService({authRepository: userRepository, hashService, tokenService, refreshTokenService})

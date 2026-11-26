@@ -1,7 +1,5 @@
 import jwt from 'jsonwebtoken'
-import dotenv from 'dotenv'
-
-dotenv.config()
+import env from '../config/env.js'
 
 class GenerateJwt {
     signAccessToken(googleUser) {
@@ -12,9 +10,9 @@ class GenerateJwt {
                 picture: googleUser.picture,
                 sub: googleUser.sub,
             },
-            process.env.JWT_SECRET,
+            env.JWT_SECRET,
             { 
-                expiresIn: process.env.JWT_EXPIRES,
+                expiresIn: env.JWT_EXPIRES,
                 issuer: "my-video-you",
                 audience: "my-video-you-web",
                 algorithm: 'HS256'
@@ -27,9 +25,9 @@ class GenerateJwt {
             {
                 sub: googleUser.sub,
             },
-            process.env.JWT_REFRESH_SECRET,
+            env.JWT_REFRESH_SECRET,
             { 
-                expiresIn: process.env.JWT_REFRESH_EXPIRES,
+                expiresIn: env.JWT_REFRESH_EXPIRES,
                 issuer: "my-video-you",
                 audience: "my-video-you-web",
                 algorithm: 'HS256' 

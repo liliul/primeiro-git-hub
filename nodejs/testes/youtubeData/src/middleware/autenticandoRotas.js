@@ -1,7 +1,5 @@
-import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
-
-dotenv.config();
+import env from "../config/env.js";
 
 function authRequirida(req, res, next) {
   const token = req.cookies.accessToken;
@@ -13,7 +11,7 @@ function authRequirida(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
       issuer: "my-video-you",
       audience: "my-video-you-web",
       algorithms: ['HS256']
