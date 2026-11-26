@@ -16,6 +16,7 @@ class GoogleOauthController {
         const transaction = await this.googleOauthStateService.createTransaction()
         const googleAuthURL = this.googleOauthService.construaGoogleOauthService({
             state: transaction.state,
+            nonce: transaction.nonce,
             codeChallenge: transaction.codeChallenge
         })
         
@@ -58,7 +59,8 @@ class GoogleOauthController {
 
         const token = await this.googleOauthService.googleCallbackService(
             code,
-            transaction.codeVerifier
+            transaction.codeVerifier,
+            transaction.nonce
         )
         
         res.cookie("accessToken", token.accessToken, cookies.accessTokenGoogleOauth)

@@ -6,9 +6,10 @@ class GoogleOauthService {
         this.googleOauthRepository = googleOauthRepository
     }
 
-    construaGoogleOauthService({ state, codeChallenge }) {
+    construaGoogleOauthService({ state, nonce, codeChallenge }) {
         const googleOauth2 = this.googleOauthAdapter.construindoUrlGoogleOaut2({
             state,
+            nonce,
             codeChallenge
         })
 
@@ -19,7 +20,7 @@ class GoogleOauthService {
         return googleOauth2
     }
 
-    async googleCallbackService(code, codeVerifier) {
+    async googleCallbackService(code, codeVerifier, nonce) {
        
         const { data } = await this.googleOauthAdapter.chamandoGoogleApisToken(code, codeVerifier)
 
@@ -30,7 +31,7 @@ class GoogleOauthService {
             id_token
         } = data
         
-        const googleUser = await this.googleOauthAdapter.verifacandoIDToken(id_token)
+        const googleUser = await this.googleOauthAdapter.verifacandoIDToken(id_token, nonce)
        
         await this.googleOauthRepository.criarGoogleUsers({
             sub: googleUser.sub, 

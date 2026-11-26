@@ -38,6 +38,8 @@ describe("GoogleOauthStateService", () => {
       .digest("base64url")
 
     expect(transaction.state).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(transaction.nonce).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(stored.nonce).toBe(transaction.nonce)
     expect(transaction.codeChallenge).toBe(expectedChallenge)
     expect(redis.set).toHaveBeenCalledWith(
       expect.any(String),
@@ -82,13 +84,16 @@ describe("Google OAuth PKCE wiring", () => {
     })
     const service = new GoogleOauthService(adapter, {})
     const state = "S".repeat(43)
+    const nonce = "N".repeat(43)
     const codeChallenge = "C".repeat(43)
     const authorizationUrl = new URL(service.construaGoogleOauthService({
       state,
+      nonce,
       codeChallenge
     }))
 
     expect(authorizationUrl.searchParams.get("state")).toBe(state)
+    expect(authorizationUrl.searchParams.get("nonce")).toBe(nonce)
     expect(authorizationUrl.searchParams.get("code_challenge")).toBe(codeChallenge)
     expect(authorizationUrl.searchParams.get("code_challenge_method")).toBe("S256")
   })
@@ -140,9 +145,33 @@ describe("Google OAuth PKCE wiring", () => {
     }
     const service = new GoogleOauthService(adapter, repository)
 
-    await service.googleCallbackService("authorization-code", "pkce-verifier")
+    await service.googleCallbackService("authorization-code", "pkce-verifier", "oidc-nonce")
 
     expect(adapter.chamandoGoogleApisToken)
       .toHaveBeenCalledWith("authorization-code", "pkce-verifier")
+    expect(adapter.verifacandoIDToken)
+      .toHaveBeenCalledWith("google-id-token", "oidc-nonce")
+  })
+
+  it("accepts only an ID token carrying the expected nonce", async () => {
+    const adapter = new GoogleOauthAdapter({
+      CLIENT_ID: "client-id",
+      CLIENT_SECRET: "client-secret",
+      REDIRECT_URI: "https://example.test/auth/google/callback",
+      JWT_SECRET: "jwt-secret",
+      JWT_EXPIRES: "15m"
+    })
+    const nonce = "N".repeat(43)
+    adapter.googleClient.verifyIdToken = jest.fn().mockResolvedValue({
+      getPayload: () => ({
+        nonce,
+        email_verified: true
+      })
+    })
+
+    await expect(adapter.verifacandoIDToken("id-token", nonce))
+      .resolves.toMatchObject({ nonce, email_verified: true })
+    await expect(adapter.verifacandoIDToken("id-token", "X".repeat(43)))
+      .rejects.toMatchObject({ statusCode: 401 })
   })
 })

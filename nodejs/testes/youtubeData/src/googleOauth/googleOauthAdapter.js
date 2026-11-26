@@ -1,4 +1,5 @@
 import qs from "qs"
+import { timingSafeEqual } from "node:crypto"
 import { OAuth2Client } from "google-auth-library"
 import jwt from "jsonwebtoken"
 import axios from "axios"
@@ -17,7 +18,7 @@ class GoogleOauthAdapter {
         this.generateJwt = new GenerateJwt()
     }
 
-    construindoUrlGoogleOaut2({ state, codeChallenge }) {
+    construindoUrlGoogleOaut2({ state, nonce, codeChallenge }) {
         return (
             "https://accounts.google.com/o/oauth2/v2/auth?" +
                 new URLSearchParams({
@@ -25,6 +26,7 @@ class GoogleOauthAdapter {
                 redirect_uri: this.REDIRECT_URI,
                 response_type: "code",
                 state,
+                nonce,
                 code_challenge: codeChallenge,
                 code_challenge_method: "S256",
                 scope: [
@@ -63,13 +65,29 @@ class GoogleOauthAdapter {
         return data
     }
 
-    async verifacandoIDToken(id_token) {
+    async verifacandoIDToken(id_token, expectedNonce) {
         const ticket = await this.googleClient.verifyIdToken({
             idToken: id_token,
             audience: this.CLIENT_ID,
         });
 
         const payload = ticket.getPayload();
+
+        if (
+            typeof payload?.nonce !== "string" ||
+            typeof expectedNonce !== "string"
+        ) {
+            throw new AppError("Nonce do ID token inválido", 401)
+        }
+
+        const receivedNonce = Buffer.from(payload.nonce, "utf8")
+        const expected = Buffer.from(expectedNonce, "utf8")
+        if (
+            receivedNonce.length !== expected.length ||
+            !timingSafeEqual(receivedNonce, expected)
+        ) {
+            throw new AppError("Nonce do ID token inválido", 401)
+        }
 
         if (!payload.email_verified) {
             throw new AppError("Email não verificado", 403)

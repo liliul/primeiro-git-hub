@@ -27,6 +27,7 @@ class GoogleOauthStateService {
     async createTransaction() {
         const transactionId = randomBytes(32).toString("base64url")
         const state = randomBytes(32).toString("base64url")
+        const nonce = randomBytes(32).toString("base64url")
         const codeVerifier = randomBytes(32).toString("base64url")
         const codeChallenge = createHash("sha256")
             .update(codeVerifier)
@@ -34,7 +35,7 @@ class GoogleOauthStateService {
 
         const result = await this.redis.set(
             `oauth:google:transaction:${transactionId}`,
-            JSON.stringify({ state, codeVerifier }),
+            JSON.stringify({ state, nonce, codeVerifier }),
             { EX: TRANSACTION_TTL_SECONDS, NX: true }
         )
 
@@ -42,7 +43,7 @@ class GoogleOauthStateService {
             throw new Error("Não foi possível criar a transação OAuth do Google")
         }
 
-        return { transactionId, state, codeChallenge }
+        return { transactionId, state, nonce, codeChallenge }
     }
 
     async consumeTransaction(transactionId, receivedState) {
@@ -65,6 +66,7 @@ class GoogleOauthStateService {
 
         if (
             !isValidNonce(transaction?.state) ||
+            !isValidNonce(transaction?.nonce) ||
             !isValidNonce(transaction?.codeVerifier) ||
             !matchesState(transaction.state, receivedState)
         ) {
@@ -76,7 +78,10 @@ class GoogleOauthStateService {
             throw new AppError("Transação OAuth inválida ou já utilizada", 401)
         }
 
-        return { codeVerifier: transaction.codeVerifier }
+        return {
+            codeVerifier: transaction.codeVerifier,
+            nonce: transaction.nonce
+        }
     }
 }
 
