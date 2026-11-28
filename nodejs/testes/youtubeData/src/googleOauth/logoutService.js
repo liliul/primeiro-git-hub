@@ -1,4 +1,14 @@
 import { cookies } from "./cookies.js"
+import jwt from "jsonwebtoken"
+import env from "../config/env.js"
+import {
+    ACCESS_TOKEN_USE,
+    JWT_ACCESS_AUDIENCE,
+    JWT_ISSUER,
+    JWT_REFRESH_AUDIENCE,
+    REFRESH_TOKEN_USE,
+    isValidSessionId
+} from "../config/jwtClaims.js"
 
 class LogoutService {
     constructor(googleOauthRepository) {
@@ -9,14 +19,48 @@ class LogoutService {
 
     async logout(req, res, next) {
         try {
-            const refreshToken = req.cookies.refreshToken
+            const candidates = [
+                {
+                    token: req.cookies?.refreshToken,
+                    secret: env.JWT_REFRESH_SECRET,
+                    audience: JWT_REFRESH_AUDIENCE,
+                    tokenUse: REFRESH_TOKEN_USE
+                },
+                {
+                    token: req.cookies?.accessToken,
+                    secret: env.JWT_SECRET,
+                    audience: JWT_ACCESS_AUDIENCE,
+                    tokenUse: ACCESS_TOKEN_USE
+                }
+            ]
 
-            if (refreshToken) {
-                const buscandoRefreshToken = await this.googleOauthRepository.buscandoRefreshTokenByToken(refreshToken)
-                
-                if (buscandoRefreshToken) {
-                    await this.googleOauthRepository.deletarRefreshTokenById(buscandoRefreshToken.id)
-                    await this.googleOauthRepository.deletarGoogleOauthTokensBySub(buscandoRefreshToken.google_id)
+            for (const candidate of candidates) {
+                if (!candidate.token) continue
+
+                let payload
+                try {
+                    payload = jwt.verify(candidate.token, candidate.secret, {
+                        issuer: JWT_ISSUER,
+                        audience: candidate.audience,
+                        algorithms: ["HS256"]
+                    })
+                } catch (error) {
+                    if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError) {
+                        continue
+                    }
+                    throw error
+                }
+
+                if (
+                    payload.token_use === candidate.tokenUse &&
+                    isValidSessionId(payload.sid) &&
+                    typeof payload.sub === "string"
+                ) {
+                    const deleted = await this.googleOauthRepository.deletarSessao({
+                        sessionId: payload.sid,
+                        googleId: payload.sub
+                    })
+                    if (deleted) break
                 }
             }
 
@@ -25,7 +69,7 @@ class LogoutService {
             
             res.status(204).send()
         } catch (error) {
-         next(error)   
+         return next(error)
         }
     }
 }

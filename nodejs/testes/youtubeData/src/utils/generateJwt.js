@@ -5,11 +5,16 @@ import {
     JWT_ACCESS_AUDIENCE,
     JWT_ISSUER,
     JWT_REFRESH_AUDIENCE,
-    REFRESH_TOKEN_USE
+    REFRESH_TOKEN_USE,
+    isValidSessionId
 } from '../config/jwtClaims.js'
 
 class GenerateJwt {
-    signAccessToken(googleUser) {
+    signAccessToken(googleUser, sessionId) {
+        if (!isValidSessionId(sessionId)) {
+            throw new TypeError("ID de sessão inválido para access token")
+        }
+
         return jwt.sign(
             {
                 email: googleUser.email,
@@ -17,6 +22,7 @@ class GenerateJwt {
                 picture: googleUser.picture,
                 sub: googleUser.sub,
                 token_use: ACCESS_TOKEN_USE,
+                sid: sessionId,
             },
             env.JWT_SECRET,
             { 
@@ -28,11 +34,16 @@ class GenerateJwt {
         )
     }
 
-    signRefreshToken(googleUser) {
+    signRefreshToken(googleUser, sessionId) {
+        if (!isValidSessionId(sessionId)) {
+            throw new TypeError("ID de sessão inválido para refresh token")
+        }
+
         return jwt.sign(
             {
                 sub: googleUser.sub,
                 token_use: REFRESH_TOKEN_USE,
+                sid: sessionId,
             },
             env.JWT_REFRESH_SECRET,
             { 

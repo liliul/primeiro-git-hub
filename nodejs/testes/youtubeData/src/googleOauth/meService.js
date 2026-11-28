@@ -5,7 +5,8 @@ import env from "../config/env.js"
 import {
     ACCESS_TOKEN_USE,
     JWT_ACCESS_AUDIENCE,
-    JWT_ISSUER
+    JWT_ISSUER,
+    isValidSessionId
 } from "../config/jwtClaims.js"
 
 class MeService {
@@ -32,7 +33,11 @@ class MeService {
             }
         )
 
-        if (payload.token_use !== ACCESS_TOKEN_USE) {
+        if (
+            payload.token_use !== ACCESS_TOKEN_USE ||
+            !isValidSessionId(payload.sid) ||
+            typeof payload.sub !== "string"
+        ) {
             throw new AppError("Access token inválido", 401)
         }
 

@@ -6,7 +6,8 @@ import env from "../config/env.js";
 import {
     JWT_ISSUER,
     JWT_REFRESH_AUDIENCE,
-    REFRESH_TOKEN_USE
+    REFRESH_TOKEN_USE,
+    isValidSessionId
 } from "../config/jwtClaims.js";
 
 class RefreshTokenService {
@@ -41,6 +42,9 @@ class RefreshTokenService {
             if (payload.token_use !== REFRESH_TOKEN_USE) {
                 throw new AppError("Refresh token inválido", 401)
             }
+            if (!isValidSessionId(payload.sid) || typeof payload.sub !== "string") {
+                throw new AppError("Refresh token inválido", 401)
+            }
 
             const googleUser = await this.googleOauthRepository.bucarGoogleIdBySub(payload.sub)
 
@@ -48,8 +52,8 @@ class RefreshTokenService {
                 throw new AppError("Usuário não encontrado", 401)
             }
 
-            const newAccessToken = this.generateJwt.signAccessToken(googleUser)
-            const newRefreshToken = this.generateJwt.signRefreshToken(googleUser)
+            const newAccessToken = this.generateJwt.signAccessToken(googleUser, payload.sid)
+            const newRefreshToken = this.generateJwt.signRefreshToken(googleUser, payload.sid)
 
             const expiresAt = new Date(
                 Date.now() + 7 * 24 * 60 * 60 * 1000
@@ -60,6 +64,7 @@ class RefreshTokenService {
                     refreshTokenAntigo: refreshToken,
                     refreshTokenNovo: newRefreshToken,
                     googleId: payload.sub,
+                    sessionId: payload.sid,
                     expiresAt
                 })
 

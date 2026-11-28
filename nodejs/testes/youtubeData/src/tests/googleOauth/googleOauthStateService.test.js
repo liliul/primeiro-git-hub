@@ -151,6 +151,13 @@ describe("Google OAuth PKCE wiring", () => {
       .toHaveBeenCalledWith("authorization-code", "pkce-verifier")
     expect(adapter.verifacandoIDToken)
       .toHaveBeenCalledWith("google-id-token", "oidc-nonce")
+    const sessionId = adapter.gerarJwtTokens.mock.calls[0][1]
+    expect(sessionId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    )
+    expect(repository.atualizandoRefreshToken).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId, googleId: "google-sub" })
+    )
   })
 
   it("accepts only an ID token carrying the expected nonce", async () => {

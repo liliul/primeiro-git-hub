@@ -17,10 +17,11 @@ describe("GenerateJwt", () => {
     name: "Test User",
     picture: "https://example.test/avatar.png"
   }
+  const sessionId = "a39b58c0-95dc-43ba-86e4-754438a68540"
 
   it("issues access and refresh tokens with distinct audiences and explicit types", () => {
-    const accessToken = generator.signAccessToken(user)
-    const refreshToken = generator.signRefreshToken(user)
+    const accessToken = generator.signAccessToken(user, sessionId)
+    const refreshToken = generator.signRefreshToken(user, sessionId)
     const accessPayload = jwt.verify(accessToken, env.JWT_SECRET, {
       issuer: JWT_ISSUER,
       audience: JWT_ACCESS_AUDIENCE,
@@ -34,6 +35,8 @@ describe("GenerateJwt", () => {
 
     expect(accessPayload.token_use).toBe(ACCESS_TOKEN_USE)
     expect(refreshPayload.token_use).toBe(REFRESH_TOKEN_USE)
+    expect(accessPayload.sid).toBe(sessionId)
+    expect(refreshPayload.sid).toBe(sessionId)
     expect(() => jwt.verify(refreshToken, env.JWT_REFRESH_SECRET, {
       issuer: JWT_ISSUER,
       audience: JWT_ACCESS_AUDIENCE,

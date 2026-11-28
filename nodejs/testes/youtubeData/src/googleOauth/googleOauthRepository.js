@@ -75,24 +75,56 @@ class GoogleOauthRepository {
         return result.rows[0] || null;
     }
 
-    async atualizandoRefreshToken({refreshToken, expiresAt, googleId}) {
+    async atualizandoRefreshToken({sessionId, refreshToken, expiresAt, googleId}) {
         const hashRefreshToken = this.hashTokenService.hashRefreshToken(refreshToken)
 
         await this.pool.query(
             `
             INSERT INTO refresh_tokens (
+                id,
                 google_id,
                 token,
                 expires_at
             )
-            VALUES ($1, $2, $3)
+            VALUES ($1, $2, $3, $4)
             ON CONFLICT (google_id)
             DO UPDATE SET
+                id = EXCLUDED.id,
                 token = EXCLUDED.token,
                 expires_at = EXCLUDED.expires_at;
             `,
-            [googleId, hashRefreshToken, expiresAt]
+            [sessionId, googleId, hashRefreshToken, expiresAt]
         );
+    }
+
+    async deletarSessao({sessionId, googleId}) {
+        const result = await this.pool.query(
+            `DELETE FROM refresh_tokens WHERE id = $1 AND google_id = $2`,
+            [sessionId, googleId]
+        )
+        return result.rowCount > 0
+    }
+
+    async desconectarGoogle(googleId) {
+        const client = await this.pool.connect()
+
+        try {
+            await client.query("BEGIN")
+            await client.query(
+                `DELETE FROM refresh_tokens WHERE google_id = $1`,
+                [googleId]
+            )
+            await client.query(
+                `DELETE FROM google_oauth_tokens WHERE google_id = $1`,
+                [googleId]
+            )
+            await client.query("COMMIT")
+        } catch (error) {
+            await client.query("ROLLBACK")
+            throw error
+        } finally {
+            client.release()
+        }
     }
 
     async buscandoRefreshTokenByToken(refreshToken) {
@@ -164,6 +196,7 @@ class GoogleOauthRepository {
         refreshTokenAntigo,
         refreshTokenNovo,
         googleId,
+        sessionId,
         expiresAt
     }) {
         const hashAntigo = this.hashTokenService.hashRefreshToken(refreshTokenAntigo)
@@ -174,12 +207,13 @@ class GoogleOauthRepository {
             UPDATE refresh_tokens
             SET token = $1,
                 expires_at = $2
-            WHERE google_id = $3
-            AND token = $4
+            WHERE id = $3
+            AND google_id = $4
+            AND token = $5
             AND expires_at > NOW()
             RETURNING id, google_id
             `,
-            [hashNovo, expiresAt, googleId, hashAntigo]
+            [hashNovo, expiresAt, sessionId, googleId, hashAntigo]
         )
 
         return result.rows[0] || null

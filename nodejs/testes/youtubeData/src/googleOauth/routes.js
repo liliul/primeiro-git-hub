@@ -61,6 +61,7 @@ routerGoogleOauth2.get('/google', googleOauthController.construindoGoogleOauth2)
 routerGoogleOauth2.get('/google/callback', googleOauthController.handleGoogleCallback)
 routerGoogleOauth2.post('/refresh', refreshTokenService.refresh)
 routerGoogleOauth2.post('/gglogout', logoutService.logout)
+routerGoogleOauth2.post('/google/disconnect', authRequirida, googleOauthController.disconnectGoogleAccount)
 routerGoogleOauth2.get('/ggme', authRequirida, meService.me)
 
 export default routerGoogleOauth2

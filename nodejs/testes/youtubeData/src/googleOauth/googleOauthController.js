@@ -9,6 +9,7 @@ class GoogleOauthController {
 
         this.construindoGoogleOauth2 = this.construindoGoogleOauth2.bind(this)
         this.handleGoogleCallback = this.handleGoogleCallback.bind(this)
+        this.disconnectGoogleAccount = this.disconnectGoogleAccount.bind(this)
     }
 
     async construindoGoogleOauth2(req, res, next) {
@@ -72,6 +73,19 @@ class GoogleOauthController {
         console.error("GOOGLE ERROR:", error.response?.data || error.message)
         return next(error)
        }
+    }
+
+    async disconnectGoogleAccount(req, res, next) {
+        try {
+            await this.googleOauthService.disconnectGoogleAccount(req.user.sub)
+
+            res.clearCookie("accessToken", cookies.logoutAccessToken)
+            res.clearCookie("refreshToken", cookies.logoutRefreshToken)
+
+            return res.status(204).send()
+        } catch (error) {
+            return next(error)
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 import { AppError } from "../errors/AppError.js"
+import { randomUUID } from "node:crypto"
 
 class GoogleOauthService {
     constructor(googleOauthAdapter, googleOauthRepository) {
@@ -58,15 +59,30 @@ class GoogleOauthService {
             expiresAt
         })
 
-        const token = this.googleOauthAdapter.gerarJwtTokens(googleUser)
+        const sessionId = randomUUID()
+        const token = this.googleOauthAdapter.gerarJwtTokens(googleUser, sessionId)
         
         await this.googleOauthRepository.atualizandoRefreshToken({
+            sessionId,
             refreshToken: token.refreshToken,
             expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             googleId: googleUser.sub
         })
         
         return token
+    }
+
+    async disconnectGoogleAccount(googleId) {
+        const googleTokens = await this.googleOauthRepository.encontrandoGoogleID(googleId)
+
+        if (googleTokens) {
+            const tokenToRevoke = googleTokens.refresh_token || googleTokens.access_token
+            if (tokenToRevoke) {
+                await this.googleOauthAdapter.revogarTokenGoogle(tokenToRevoke)
+            }
+        }
+
+        await this.googleOauthRepository.desconectarGoogle(googleId)
     }
 }
 

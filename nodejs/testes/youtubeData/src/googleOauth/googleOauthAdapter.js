@@ -62,6 +62,18 @@ class GoogleOauthAdapter {
         return data
     }
 
+    async revogarTokenGoogle(token) {
+        return axios.post(
+            "https://oauth2.googleapis.com/revoke",
+            qs.stringify({ token }),
+            {
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+            }
+        )
+    }
+
     async verifacandoIDToken(id_token, expectedNonce) {
         const ticket = await this.googleClient.verifyIdToken({
             idToken: id_token,
@@ -93,13 +105,13 @@ class GoogleOauthAdapter {
         return payload
     }
 
-    gerarJwtTokens(googleUser) {
-        const accessToken = this.generateJwt.signAccessToken(googleUser)
+    gerarJwtTokens(googleUser, sessionId) {
+        const accessToken = this.generateJwt.signAccessToken(googleUser, sessionId)
         if (!accessToken) {
             throw new AppError('Error: Na geração do access token jwt', 500)
         }
 
-        const refreshToken = this.generateJwt.signRefreshToken(googleUser)
+        const refreshToken = this.generateJwt.signRefreshToken(googleUser, sessionId)
         if (!refreshToken) {
             throw new AppError('Error: Na geração do refresh token jwt', 500)
         }
