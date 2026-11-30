@@ -14,13 +14,16 @@ class YoutubeAltaService {
     async buscarYoutubeEmAlta(regionCode, maxResults) {
         this.cacheKey = `youtube:alta:countVideos`
 
-        const videos = await this.getTrendingVideos.getTrendingVideos(regionCode, maxResults)
+        const videos = maxResults === undefined
+            ? await this.getTrendingVideos.getTrendingVideos(regionCode)
+            : await this.getTrendingVideos.getTrendingVideos(regionCode, maxResults)
 
         await this.youtubeAltaRepository.salvarVideos(videos, regionCode)
 
-        const countVideos = await this.youtubeAltaRepository.countVideosAlta()
-
-        await redis.set(this.cacheKey, countVideos)
+        if (typeof this.youtubeAltaRepository.countVideosAlta === "function") {
+            const countVideos = await this.youtubeAltaRepository.countVideosAlta()
+            await redis.set(this.cacheKey, countVideos)
+        }
 
         return videos
     }

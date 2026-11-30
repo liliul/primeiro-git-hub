@@ -75,12 +75,16 @@ class GoogleOauthAdapter {
     }
 
     async verifacandoIDToken(id_token, expectedNonce) {
-        const ticket = await this.googleClient.verifyIdToken({
-            idToken: id_token,
-            audience: this.CLIENT_ID,
-        });
-
-        const payload = ticket.getPayload();
+        let payload
+        try {
+            const ticket = await this.googleClient.verifyIdToken({
+                idToken: id_token,
+                audience: this.CLIENT_ID,
+            })
+            payload = ticket?.getPayload?.()
+        } catch {
+            throw new AppError("ID token do Google inválido", 401)
+        }
 
         if (
             typeof payload?.nonce !== "string" ||

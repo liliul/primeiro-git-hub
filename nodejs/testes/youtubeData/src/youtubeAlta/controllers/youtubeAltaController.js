@@ -33,9 +33,12 @@ class YoutubeAlta {
             const cacheKey = `youtube:listavideos:${chave}`
             const cached = await redis.get(cacheKey)
             if (cached) {
+                const cachedData = JSON.parse(cached)
                 return res.json({
                     origindb: 'redis',
-                    ytvideos: JSON.parse(cached)
+                    ytvideos: cachedData,
+                    count: cachedData.count,
+                    data: cachedData.data
                 })
             }
             
@@ -52,7 +55,9 @@ class YoutubeAlta {
 
             res.status(200).json({
                 origindb: "api",
-                ytvideos: dataCache
+                ytvideos: dataCache,
+                count: dataCache.count,
+                data: dataCache.data
             })
         } catch (error) {
             res.status(500).json({

@@ -181,4 +181,20 @@ describe("Google OAuth PKCE wiring", () => {
     await expect(adapter.verifacandoIDToken("id-token", "X".repeat(43)))
       .rejects.toMatchObject({ statusCode: 401 })
   })
+
+  it("rejects an invalid Google ID token", async () => {
+    const adapter = new GoogleOauthAdapter({
+      CLIENT_ID: "client-id",
+      CLIENT_SECRET: "client-secret",
+      REDIRECT_URI: "https://example.test/auth/google/callback",
+      JWT_SECRET: "jwt-secret",
+      JWT_EXPIRES: "15m"
+    })
+    adapter.googleClient.verifyIdToken = jest.fn().mockRejectedValue(
+      new Error("invalid ID token")
+    )
+
+    await expect(adapter.verifacandoIDToken("id-token", "nonce"))
+      .rejects.toMatchObject({ statusCode: 401 })
+  })
 })
