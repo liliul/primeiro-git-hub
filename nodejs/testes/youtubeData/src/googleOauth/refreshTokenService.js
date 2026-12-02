@@ -73,15 +73,15 @@ class RefreshTokenService {
             }
 
             res.cookie(
-                "accessToken",
+                cookies.accessToken.name,
                 newAccessToken,
-                cookies.refreshAccessToken
+                cookies.accessToken.options
             )
 
             res.cookie(
-                "refreshToken",
+                cookies.refreshToken.name,
                 newRefreshToken,
-                cookies.refreshRefreshToken
+                cookies.refreshToken.options
             )
 
             res.status(200).send()

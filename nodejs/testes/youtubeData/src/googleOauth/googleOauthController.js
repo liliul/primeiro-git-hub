@@ -2,10 +2,9 @@ import { cookies } from "./cookies.js"
 import { AppError } from "../errors/AppError.js"
 
 class GoogleOauthController {
-    constructor(googleOauthService, googleOauthStateService, transactionCookie) {
+    constructor(googleOauthService, googleOauthStateService) {
         this.googleOauthService =  googleOauthService
         this.googleOauthStateService = googleOauthStateService
-        this.transactionCookie = transactionCookie
 
         this.construindoGoogleOauth2 = this.construindoGoogleOauth2.bind(this)
         this.handleGoogleCallback = this.handleGoogleCallback.bind(this)
@@ -26,9 +25,9 @@ class GoogleOauthController {
         }
 
         res.cookie(
-            this.transactionCookie.name,
+            cookies.oauthTransaction.name,
             transaction.transactionId,
-            this.transactionCookie.options
+            cookies.oauthTransaction.options
         )
         
         return res.redirect(googleAuthURL)
@@ -41,12 +40,12 @@ class GoogleOauthController {
     async handleGoogleCallback(req, res, next) {
        try {
         const transaction = await this.googleOauthStateService.consumeTransaction(
-            req.cookies?.[this.transactionCookie.name],
+            req.cookies?.[cookies.oauthTransaction.name],
             req.query.state
         )
         res.clearCookie(
-            this.transactionCookie.name,
-            this.transactionCookie.clearOptions
+            cookies.oauthTransaction.name,
+            cookies.oauthTransaction.clearOptions
         )
 
         if (req.query.error) {
@@ -64,9 +63,9 @@ class GoogleOauthController {
             transaction.nonce
         )
         
-        res.cookie("accessToken", token.accessToken, cookies.accessTokenGoogleOauth)
+        res.cookie(cookies.accessToken.name, token.accessToken, cookies.accessToken.options)
 
-        res.cookie("refreshToken", token.refreshToken, cookies.refreshTokenGoogleOauth)
+        res.cookie(cookies.refreshToken.name, token.refreshToken, cookies.refreshToken.options)
             
         return res.redirect("/home")
        } catch (error) {
@@ -79,8 +78,8 @@ class GoogleOauthController {
         try {
             await this.googleOauthService.disconnectGoogleAccount(req.user.sub)
 
-            res.clearCookie("accessToken", cookies.logoutAccessToken)
-            res.clearCookie("refreshToken", cookies.logoutRefreshToken)
+            res.clearCookie(cookies.accessToken.name, cookies.accessToken.clearOptions)
+            res.clearCookie(cookies.refreshToken.name, cookies.refreshToken.clearOptions)
 
             return res.status(204).send()
         } catch (error) {

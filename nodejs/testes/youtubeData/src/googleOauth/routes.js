@@ -20,24 +20,6 @@ const routerGoogleOauth2 = express.Router()
 
 routerGoogleOauth2.use(cookieParser())
 
-const transactionCookieSecure = new URL(env.REDIRECT_URI).protocol === "https:"
-const transactionCookie = {
-    name: transactionCookieSecure ? "__Host-google-oauth-tx" : "google-oauth-tx",
-    options: {
-        httpOnly: true,
-        secure: transactionCookieSecure,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 5 * 60 * 1000
-    },
-    clearOptions: {
-        httpOnly: true,
-        secure: transactionCookieSecure,
-        sameSite: "lax",
-        path: "/"
-    }
-}
-
 const hashTokenService = new HashTokenService()
 const googleTokenEncryptionService = new GoogleTokenEncryptionService()
 const googleOauthStateService = new GoogleOauthStateService(redis)
@@ -50,8 +32,7 @@ const googleOauthRepository = new GoogleOauthRepository(db, hashTokenService, go
 const googleOauthService = new GoogleOauthService(googleOauthAdapter, googleOauthRepository)
 const googleOauthController = new GoogleOauthController(
     googleOauthService,
-    googleOauthStateService,
-    transactionCookie
+    googleOauthStateService
 )
 const refreshTokenService = new RefreshTokenService(googleOauthRepository)
 const logoutService = new LogoutService(googleOauthRepository)

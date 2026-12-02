@@ -64,8 +64,8 @@ class LogoutService {
                 }
             }
 
-            res.clearCookie("accessToken", cookies.logoutAccessToken)
-            res.clearCookie("refreshToken", cookies.logoutRefreshToken)
+            res.clearCookie(cookies.accessToken.name, cookies.accessToken.clearOptions)
+            res.clearCookie(cookies.refreshToken.name, cookies.refreshToken.clearOptions)
             
             res.status(204).send()
         } catch (error) {
