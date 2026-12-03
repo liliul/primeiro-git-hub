@@ -116,4 +116,27 @@ describe("GoogleOauthRepository token encryption", () => {
       "hash:old-refresh"
     ])
   })
+
+  it("disconnects every browser session and removes the account's Google credentials", async () => {
+    const client = {
+      query: jest.fn().mockResolvedValue({ rowCount: 2 }),
+      release: jest.fn()
+    }
+    pool.connect = jest.fn().mockResolvedValue(client)
+
+    await repository.desconectarGoogle("google-sub")
+
+    expect(client.query).toHaveBeenNthCalledWith(
+      2,
+      "DELETE FROM refresh_tokens WHERE google_id = $1",
+      ["google-sub"]
+    )
+    expect(client.query).toHaveBeenNthCalledWith(
+      3,
+      "DELETE FROM google_oauth_tokens WHERE google_id = $1",
+      ["google-sub"]
+    )
+    expect(client.query).toHaveBeenLastCalledWith("COMMIT")
+    expect(client.release).toHaveBeenCalled()
+  })
 })
