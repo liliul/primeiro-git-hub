@@ -54,4 +54,66 @@ describe("GoogleOauthRepository token encryption", () => {
     expect(values[0]).not.toBe("renewed-access-token")
     expect(encryptionService.decrypt(values[0], "google-sub")).toBe("renewed-access-token")
   })
+
+  it("creates independent refresh-token rows for sessions on the same Google account", async () => {
+    const hashTokenService = {
+      hashRefreshToken: (token) => `hash:${token}`
+    }
+    const firstSessionId = "9a7e4c40-a378-4c79-8cad-e94e3d744d11"
+    const secondSessionId = "a18d6a71-dcc1-4d12-9df5-4169a2c83f71"
+    repository = new GoogleOauthRepository(pool, hashTokenService, encryptionService)
+
+    await repository.atualizandoRefreshToken({
+      sessionId: firstSessionId,
+      refreshToken: "refresh-one",
+      expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+      googleId: "google-sub"
+    })
+    await repository.atualizandoRefreshToken({
+      sessionId: secondSessionId,
+      refreshToken: "refresh-two",
+      expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+      googleId: "google-sub"
+    })
+
+    expect(pool.query).toHaveBeenCalledTimes(2)
+    expect(pool.query.mock.calls[0][0]).not.toMatch(/ON CONFLICT/i)
+    expect(pool.query.mock.calls[0][1]).toEqual([
+      firstSessionId,
+      "google-sub",
+      "hash:refresh-one",
+      new Date("2026-01-01T00:00:00.000Z")
+    ])
+    expect(pool.query.mock.calls[1][1]).toEqual([
+      secondSessionId,
+      "google-sub",
+      "hash:refresh-two",
+      new Date("2026-01-01T00:00:00.000Z")
+    ])
+  })
+
+  it("rotates a refresh token by session ID without affecting the account's other sessions", async () => {
+    const sessionId = "9a7e4c40-a378-4c79-8cad-e94e3d744d11"
+    repository = new GoogleOauthRepository(pool, {
+      hashRefreshToken: (token) => `hash:${token}`
+    }, encryptionService)
+    pool.query.mockResolvedValue({ rows: [{ id: "session-one" }] })
+
+    await repository.rotacionandoRefreshToken({
+      sessionId,
+      googleId: "google-sub",
+      refreshTokenAntigo: "old-refresh",
+      refreshTokenNovo: "new-refresh",
+      expiresAt: new Date("2026-01-01T00:00:00.000Z")
+    })
+
+    expect(pool.query.mock.calls[0][0]).toMatch(/WHERE id = \$3\s+AND google_id = \$4/i)
+    expect(pool.query.mock.calls[0][1]).toEqual([
+      "hash:new-refresh",
+      new Date("2026-01-01T00:00:00.000Z"),
+      sessionId,
+      "google-sub",
+      "hash:old-refresh"
+    ])
+  })
 })

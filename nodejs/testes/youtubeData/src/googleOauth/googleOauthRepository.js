@@ -87,11 +87,6 @@ class GoogleOauthRepository {
                 expires_at
             )
             VALUES ($1, $2, $3, $4)
-            ON CONFLICT (google_id)
-            DO UPDATE SET
-                id = EXCLUDED.id,
-                token = EXCLUDED.token,
-                expires_at = EXCLUDED.expires_at;
             `,
             [sessionId, googleId, hashRefreshToken, expiresAt]
         );

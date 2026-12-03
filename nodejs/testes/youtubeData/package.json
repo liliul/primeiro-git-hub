@@ -8,6 +8,7 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --coverage",
     "init:db": "node src/db/init.js",
     "migrate:google-oauth-token-encryption": "node src/db/migrateGoogleOauthTokenEncryption.js",
+    "migrate:google-oauth-multi-session": "node src/db/migrateGoogleOauthMultiSession.js",
     "admin": "node src/db/admin.js"
   },
   "keywords": [],

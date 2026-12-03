@@ -53,11 +53,14 @@ CREATE TABLE IF NOT EXISTS usuarios_refresh_token (
 
  CREATE TABLE IF NOT EXISTS refresh_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    google_id VARCHAR(255) UNIQUE NOT NULL,
+    google_id VARCHAR(255) NOT NULL,
     token TEXT NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS refresh_tokens_google_id_idx
+    ON refresh_tokens (google_id);
 
 CREATE TABLE IF NOT EXISTS youtube_videos (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
