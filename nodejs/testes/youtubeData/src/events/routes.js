@@ -14,8 +14,6 @@ const eventsController = new EventsController(sseManager)
 
 eventsRouter.get('/events', eventsController.notifyVideosAlta)
 
-const cacheKey = `youtube:alta:countVideos`
-
 cron.schedule("*/10 * * * * *", async () => {
     try {
         await eventsService.checkNotifyVideosAlta()
