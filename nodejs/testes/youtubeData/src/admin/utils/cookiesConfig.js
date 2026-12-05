@@ -1,6 +1,10 @@
+import env from "../../config/env.js"
+
+const isProduction = env.NODE_ENV === "production" || env.NODE_ENV === "product"
+
 const authAccessToken = {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     path: "/",
     maxAge: 15 * 60 * 1000
@@ -8,7 +12,7 @@ const authAccessToken = {
 
 const authRefreshToken = {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     path: "/",
     maxAge: 1 * 24 * 60 * 60 * 1000
@@ -16,7 +20,7 @@ const authRefreshToken = {
 
 const clearCookieAuthAdmin = {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     path: "/"
 }
